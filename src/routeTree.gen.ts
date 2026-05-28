@@ -17,6 +17,11 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ToolsSkillGapRouteImport } from './routes/tools.skill-gap'
+import { Route as ToolsJobMatchRouteImport } from './routes/tools.job-match'
+import { Route as CreateResumeRouteImport } from './routes/create.resume'
+import { Route as CreateCvRouteImport } from './routes/create.cv'
+import { Route as CreateCoverLetterRouteImport } from './routes/create.cover-letter'
 
 const VaultRoute = VaultRouteImport.update({
   id: '/vault',
@@ -58,37 +63,77 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsSkillGapRoute = ToolsSkillGapRouteImport.update({
+  id: '/tools/skill-gap',
+  path: '/tools/skill-gap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsJobMatchRoute = ToolsJobMatchRouteImport.update({
+  id: '/tools/job-match',
+  path: '/tools/job-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateResumeRoute = CreateResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => CreateRoute,
+} as any)
+const CreateCvRoute = CreateCvRouteImport.update({
+  id: '/cv',
+  path: '/cv',
+  getParentRoute: () => CreateRoute,
+} as any)
+const CreateCoverLetterRoute = CreateCoverLetterRouteImport.update({
+  id: '/cover-letter',
+  path: '/cover-letter',
+  getParentRoute: () => CreateRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/create': typeof CreateRoute
+  '/create': typeof CreateRouteWithChildren
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/templates': typeof TemplatesRoute
   '/vault': typeof VaultRoute
+  '/create/cover-letter': typeof CreateCoverLetterRoute
+  '/create/cv': typeof CreateCvRoute
+  '/create/resume': typeof CreateResumeRoute
+  '/tools/job-match': typeof ToolsJobMatchRoute
+  '/tools/skill-gap': typeof ToolsSkillGapRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/create': typeof CreateRoute
+  '/create': typeof CreateRouteWithChildren
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/templates': typeof TemplatesRoute
   '/vault': typeof VaultRoute
+  '/create/cover-letter': typeof CreateCoverLetterRoute
+  '/create/cv': typeof CreateCvRoute
+  '/create/resume': typeof CreateResumeRoute
+  '/tools/job-match': typeof ToolsJobMatchRoute
+  '/tools/skill-gap': typeof ToolsSkillGapRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/create': typeof CreateRoute
+  '/create': typeof CreateRouteWithChildren
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/templates': typeof TemplatesRoute
   '/vault': typeof VaultRoute
+  '/create/cover-letter': typeof CreateCoverLetterRoute
+  '/create/cv': typeof CreateCvRoute
+  '/create/resume': typeof CreateResumeRoute
+  '/tools/job-match': typeof ToolsJobMatchRoute
+  '/tools/skill-gap': typeof ToolsSkillGapRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +146,11 @@ export interface FileRouteTypes {
     | '/profile'
     | '/templates'
     | '/vault'
+    | '/create/cover-letter'
+    | '/create/cv'
+    | '/create/resume'
+    | '/tools/job-match'
+    | '/tools/skill-gap'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +161,11 @@ export interface FileRouteTypes {
     | '/profile'
     | '/templates'
     | '/vault'
+    | '/create/cover-letter'
+    | '/create/cv'
+    | '/create/resume'
+    | '/tools/job-match'
+    | '/tools/skill-gap'
   id:
     | '__root__'
     | '/'
@@ -121,17 +176,24 @@ export interface FileRouteTypes {
     | '/profile'
     | '/templates'
     | '/vault'
+    | '/create/cover-letter'
+    | '/create/cv'
+    | '/create/resume'
+    | '/tools/job-match'
+    | '/tools/skill-gap'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
-  CreateRoute: typeof CreateRoute
+  CreateRoute: typeof CreateRouteWithChildren
   HomeRoute: typeof HomeRoute
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
   TemplatesRoute: typeof TemplatesRoute
   VaultRoute: typeof VaultRoute
+  ToolsJobMatchRoute: typeof ToolsJobMatchRoute
+  ToolsSkillGapRoute: typeof ToolsSkillGapRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,18 +254,70 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/skill-gap': {
+      id: '/tools/skill-gap'
+      path: '/tools/skill-gap'
+      fullPath: '/tools/skill-gap'
+      preLoaderRoute: typeof ToolsSkillGapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/job-match': {
+      id: '/tools/job-match'
+      path: '/tools/job-match'
+      fullPath: '/tools/job-match'
+      preLoaderRoute: typeof ToolsJobMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/resume': {
+      id: '/create/resume'
+      path: '/resume'
+      fullPath: '/create/resume'
+      preLoaderRoute: typeof CreateResumeRouteImport
+      parentRoute: typeof CreateRoute
+    }
+    '/create/cv': {
+      id: '/create/cv'
+      path: '/cv'
+      fullPath: '/create/cv'
+      preLoaderRoute: typeof CreateCvRouteImport
+      parentRoute: typeof CreateRoute
+    }
+    '/create/cover-letter': {
+      id: '/create/cover-letter'
+      path: '/cover-letter'
+      fullPath: '/create/cover-letter'
+      preLoaderRoute: typeof CreateCoverLetterRouteImport
+      parentRoute: typeof CreateRoute
+    }
   }
 }
+
+interface CreateRouteChildren {
+  CreateCoverLetterRoute: typeof CreateCoverLetterRoute
+  CreateCvRoute: typeof CreateCvRoute
+  CreateResumeRoute: typeof CreateResumeRoute
+}
+
+const CreateRouteChildren: CreateRouteChildren = {
+  CreateCoverLetterRoute: CreateCoverLetterRoute,
+  CreateCvRoute: CreateCvRoute,
+  CreateResumeRoute: CreateResumeRoute,
+}
+
+const CreateRouteWithChildren =
+  CreateRoute._addFileChildren(CreateRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
-  CreateRoute: CreateRoute,
+  CreateRoute: CreateRouteWithChildren,
   HomeRoute: HomeRoute,
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
   TemplatesRoute: TemplatesRoute,
   VaultRoute: VaultRoute,
+  ToolsJobMatchRoute: ToolsJobMatchRoute,
+  ToolsSkillGapRoute: ToolsSkillGapRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
