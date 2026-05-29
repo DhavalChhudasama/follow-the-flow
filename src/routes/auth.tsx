@@ -17,44 +17,31 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signup" | "signin" | "otp";
+type Mode = "signup" | "signin";
+type Step = "form" | "otp";
 
 function AuthPage() {
   const { session, loading } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("otp");
+  const [mode, setMode] = useState<Mode>("signup");
+  const [step, setStep] = useState<Step>("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // OTP state
-  const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
   const [otpCode, setOtpCode] = useState("");
 
   useEffect(() => {
     if (!loading && session) navigate({ to: "/" });
   }, [loading, session, navigate]);
 
-  const handleEmail = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: name },
-          },
-        });
-        if (error) throw error;
-        toast.success("Check your inbox to confirm your email.");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -76,7 +63,7 @@ function AuthPage() {
       });
       if (error) throw error;
       toast.success("We sent a 6-digit code to your email.");
-      setOtpStep("verify");
+      setStep("otp");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't send code");
     } finally {
@@ -95,7 +82,7 @@ function AuthPage() {
         type: "email",
       });
       if (error) throw error;
-      toast.success("Email verified.");
+      toast.success("Email verified. Welcome aboard!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Invalid or expired code");
     } finally {
@@ -130,6 +117,12 @@ function AuthPage() {
     }
   };
 
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setStep("form");
+    setOtpCode("");
+  };
+
   return (
     <div className="ag-splash-bg flex min-h-screen flex-col items-center justify-center px-6 py-10">
       <div className="ag-orb mb-8" />
@@ -139,184 +132,170 @@ function AuthPage() {
       </p>
 
       <div className="w-full max-w-sm rounded-3xl bg-white/85 p-6 shadow-medium backdrop-blur">
-        <div className="mb-5 grid grid-cols-3 gap-1 rounded-pill bg-purple-pale p-1">
-          {(
-            [
-              ["otp", "Email code"],
-              ["signup", "Sign up"],
-              ["signin", "Sign in"],
-            ] as const
-          ).map(([m, label]) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => {
-                setMode(m);
-                setOtpStep("request");
-                setOtpCode("");
-              }}
-              className={`rounded-pill px-3 py-2 text-xs font-semibold transition ${
-                mode === m ? "bg-white text-purple-dark shadow-soft" : "text-purple-light"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {mode === "otp" ? (
-          otpStep === "request" ? (
-            <form onSubmit={handleSendOtp} className="space-y-3">
-              <div>
-                <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
-                  Full name (optional)
-                </Label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jane Doe"
-                  className="mt-1 rounded-md bg-white"
-                />
-              </div>
-              <div>
-                <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
-                  Email
-                </Label>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1 rounded-md bg-white"
-                  required
-                />
-              </div>
-              <Button
-                type="submit"
-                disabled={busy}
-                className="h-12 w-full rounded-md bg-purple-dark text-base font-semibold hover:bg-purple-mid"
-              >
-                {busy ? "Sending…" : "Send verification code"}
-              </Button>
-              <p className="text-center text-xs text-text-muted">
-                We'll email you a 6-digit code. No password needed.
-              </p>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <div className="text-center">
-                <p className="text-sm text-text-secondary">
-                  Enter the 6-digit code sent to
-                </p>
-                <p className="text-sm font-semibold text-purple-dark">{email}</p>
-              </div>
-              <div className="flex justify-center">
-                <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
-                  <InputOTPGroup>
-                    {[0, 1, 2, 3, 4, 5].map((i) => (
-                      <InputOTPSlot key={i} index={i} />
-                    ))}
-                  </InputOTPGroup>
-                </InputOTP>
-              </div>
-              <Button
-                type="submit"
-                disabled={busy || otpCode.length !== 6}
-                className="h-12 w-full rounded-md bg-purple-dark text-base font-semibold hover:bg-purple-mid"
-              >
-                {busy ? "Verifying…" : "Verify & continue"}
-              </Button>
-              <div className="flex items-center justify-between text-xs">
+        {step === "form" && (
+          <>
+            <div className="mb-5 grid grid-cols-2 gap-1 rounded-pill bg-purple-pale p-1">
+              {(
+                [
+                  ["signup", "Sign up"],
+                  ["signin", "Sign in"],
+                ] as const
+              ).map(([m, label]) => (
                 <button
+                  key={m}
                   type="button"
-                  onClick={() => {
-                    setOtpStep("request");
-                    setOtpCode("");
-                  }}
-                  className="text-purple-mid underline"
+                  onClick={() => switchMode(m)}
+                  className={`rounded-pill px-3 py-2 text-xs font-semibold transition ${
+                    mode === m ? "bg-white text-purple-dark shadow-soft" : "text-purple-light"
+                  }`}
                 >
-                  Change email
+                  {label}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleResendOtp}
-                  disabled={busy}
-                  className="text-purple-mid underline disabled:opacity-50"
-                >
-                  Resend code
-                </button>
-              </div>
-            </form>
-          )
-        ) : (
-          <form onSubmit={handleEmail} className="space-y-3">
-            {mode === "signup" && (
-              <div>
-                <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
-                  Full name
-                </Label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jane Doe"
-                  className="mt-1 rounded-md bg-white"
-                  required
-                />
-              </div>
-            )}
-            <div>
-              <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
-                Email
-              </Label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="mt-1 rounded-md bg-white"
-                required
-              />
+              ))}
             </div>
-            <div>
-              <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
-                Password
-              </Label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                minLength={6}
-                className="mt-1 rounded-md bg-white"
-                required
-              />
+
+            {mode === "signup" ? (
+              <form onSubmit={handleSendOtp} className="space-y-3">
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Full name
+                  </Label>
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Jane Doe"
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Email
+                  </Label>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={busy}
+                  className="h-12 w-full rounded-md bg-purple-dark text-base font-semibold hover:bg-purple-mid"
+                >
+                  {busy ? "Sending…" : "Send verification code"}
+                </Button>
+                <p className="text-center text-xs text-text-muted">
+                  We'll email you a 6-digit code to verify your address.
+                </p>
+              </form>
+            ) : (
+              <form onSubmit={handleSignIn} className="space-y-3">
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Email
+                  </Label>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Password
+                  </Label>
+                  <Input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    minLength={6}
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={busy}
+                  className="h-12 w-full rounded-md bg-purple-dark text-base font-semibold hover:bg-purple-mid"
+                >
+                  Sign in
+                </Button>
+              </form>
+            )}
+
+            <div className="my-4 flex items-center gap-3 text-xs text-text-muted">
+              <div className="h-px flex-1 bg-border" />
+              or
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={handleGoogle}
+              className="h-12 w-full rounded-md border-border bg-white text-sm font-semibold text-foreground hover:bg-purple-pale"
+            >
+              <GoogleIcon className="mr-2 h-4 w-4" />
+              Continue with Google
+            </Button>
+          </>
+        )}
+
+        {step === "otp" && (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <div className="text-center">
+              <p className="text-sm text-text-secondary">
+                Enter the 6-digit code sent to
+              </p>
+              <p className="text-sm font-semibold text-purple-dark">{email}</p>
+            </div>
+            <div className="flex justify-center">
+              <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
+                <InputOTPGroup>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <InputOTPSlot key={i} index={i} />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
             </div>
             <Button
               type="submit"
-              disabled={busy}
+              disabled={busy || otpCode.length !== 6}
               className="h-12 w-full rounded-md bg-purple-dark text-base font-semibold hover:bg-purple-mid"
             >
-              {mode === "signup" ? "Create account" : "Sign in"}
+              {busy ? "Verifying…" : "Verify & continue"}
             </Button>
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("form");
+                  setOtpCode("");
+                }}
+                className="text-purple-mid underline"
+              >
+                Change email
+              </button>
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={busy}
+                className="text-purple-mid underline disabled:opacity-50"
+              >
+                Resend code
+              </button>
+            </div>
           </form>
         )}
-
-        <div className="my-4 flex items-center gap-3 text-xs text-text-muted">
-          <div className="h-px flex-1 bg-border" />
-          or
-          <div className="h-px flex-1 bg-border" />
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy}
-          onClick={handleGoogle}
-          className="h-12 w-full rounded-md border-border bg-white text-sm font-semibold text-foreground hover:bg-purple-pale"
-        >
-          <GoogleIcon className="mr-2 h-4 w-4" />
-          Continue with Google
-        </Button>
       </div>
 
       <p className="mt-6 text-center text-xs text-text-secondary">
