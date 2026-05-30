@@ -54,15 +54,7 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: true,
-          emailRedirectTo: window.location.origin,
-          data: name ? { full_name: name } : undefined,
-        },
-      });
-      if (error) throw error;
+      await sendEmailOtp({ data: { email, fullName: name || undefined } });
       toast.success("We sent a 6-digit code to your email.");
       setStep("otp");
     } catch (err) {
@@ -77,10 +69,10 @@ function AuthPage() {
     if (otpCode.length !== 6) return;
     setBusy(true);
     try {
+      const { tokenHash } = await verifyEmailOtp({ data: { email, code: otpCode } });
       const { error } = await supabase.auth.verifyOtp({
-        email,
-        token: otpCode,
-        type: "email",
+        token_hash: tokenHash,
+        type: "magiclink",
       });
       if (error) throw error;
       toast.success("Email verified. Welcome aboard!");
@@ -94,11 +86,7 @@ function AuthPage() {
   const handleResendOtp = async () => {
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: true },
-      });
-      if (error) throw error;
+      await sendEmailOtp({ data: { email, fullName: name || undefined } });
       toast.success("New code sent.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't resend code");
