@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
+import { ProfileCompletionDialog } from "@/components/profile-completion-dialog";
 import {
   FileText,
   Mail,
@@ -36,6 +37,7 @@ function Home() {
 
   return (
     <AppShell>
+      <ProfileCompletionDialog />
       {/* Purple header */}
       <header className="ag-purple-header rounded-b-[28px] px-6 pb-7 pt-5">
         <div className="mb-5 flex items-center justify-between">

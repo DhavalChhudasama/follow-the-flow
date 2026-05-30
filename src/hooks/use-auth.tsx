@@ -9,7 +9,21 @@ type Profile = {
   photo_url: string | null;
   target_role: string | null;
   target_industry: string | null;
+  target_country: string | null;
   experience_years: number | null;
+  experience_level: string | null;
+  english_proficiency: string | null;
+  phone: string | null;
+  city: string | null;
+  work_arrangement: string[] | null;
+  availability: string | null;
+  languages: string[] | null;
+  ai_tools: string[] | null;
+  soft_skills: string[] | null;
+  linkedin_url: string | null;
+  github_url: string | null;
+  portfolio_url: string | null;
+  app_store_url: string | null;
   onboarded: boolean;
 };
 
