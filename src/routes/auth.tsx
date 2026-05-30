@@ -11,6 +11,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/use-auth";
+import { sendEmailOtp, verifyEmailOtp } from "@/lib/api/otp.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
