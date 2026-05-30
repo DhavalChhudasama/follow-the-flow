@@ -1,0 +1,16 @@
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS english_proficiency TEXT,
+  ADD COLUMN IF NOT EXISTS target_country TEXT,
+  ADD COLUMN IF NOT EXISTS phone TEXT,
+  ADD COLUMN IF NOT EXISTS city TEXT,
+  ADD COLUMN IF NOT EXISTS work_arrangement TEXT[] DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS experience_level TEXT,
+  ADD COLUMN IF NOT EXISTS availability TEXT,
+  ADD COLUMN IF NOT EXISTS languages TEXT[] DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS ai_tools TEXT[] DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS soft_skills TEXT[] DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS linkedin_url TEXT,
+  ADD COLUMN IF NOT EXISTS github_url TEXT,
+  ADD COLUMN IF NOT EXISTS portfolio_url TEXT,
+  ADD COLUMN IF NOT EXISTS app_store_url TEXT;

@@ -49,40 +49,82 @@ export type Database = {
       }
       profiles: {
         Row: {
+          ai_tools: string[] | null
+          app_store_url: string | null
+          availability: string | null
+          city: string | null
           created_at: string
           email: string | null
+          english_proficiency: string | null
+          experience_level: string | null
           experience_years: number | null
           full_name: string | null
+          github_url: string | null
           id: string
+          languages: string[] | null
+          linkedin_url: string | null
           onboarded: boolean
+          phone: string | null
           photo_url: string | null
+          portfolio_url: string | null
+          soft_skills: string[] | null
+          target_country: string | null
           target_industry: string | null
           target_role: string | null
           updated_at: string
+          work_arrangement: string[] | null
         }
         Insert: {
+          ai_tools?: string[] | null
+          app_store_url?: string | null
+          availability?: string | null
+          city?: string | null
           created_at?: string
           email?: string | null
+          english_proficiency?: string | null
+          experience_level?: string | null
           experience_years?: number | null
           full_name?: string | null
+          github_url?: string | null
           id: string
+          languages?: string[] | null
+          linkedin_url?: string | null
           onboarded?: boolean
+          phone?: string | null
           photo_url?: string | null
+          portfolio_url?: string | null
+          soft_skills?: string[] | null
+          target_country?: string | null
           target_industry?: string | null
           target_role?: string | null
           updated_at?: string
+          work_arrangement?: string[] | null
         }
         Update: {
+          ai_tools?: string[] | null
+          app_store_url?: string | null
+          availability?: string | null
+          city?: string | null
           created_at?: string
           email?: string | null
+          english_proficiency?: string | null
+          experience_level?: string | null
           experience_years?: number | null
           full_name?: string | null
+          github_url?: string | null
           id?: string
+          languages?: string[] | null
+          linkedin_url?: string | null
           onboarded?: boolean
+          phone?: string | null
           photo_url?: string | null
+          portfolio_url?: string | null
+          soft_skills?: string[] | null
+          target_country?: string | null
           target_industry?: string | null
           target_role?: string | null
           updated_at?: string
+          work_arrangement?: string[] | null
         }
         Relationships: []
       }
