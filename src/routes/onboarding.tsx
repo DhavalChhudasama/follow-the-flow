@@ -1,11 +1,24 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Linkedin, Github, Globe, Smartphone } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Linkedin,
+  Github,
+  Globe,
+  Smartphone,
+  Camera,
+  Loader2,
+  FileText,
+  Mail,
+  Target,
+  Gauge,
+} from "lucide-react";
 
 export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
@@ -72,7 +85,7 @@ const SOFT_SKILLS = [
   "Ownership mindset",
 ];
 
-const TOTAL_STEPS = 6;
+const TOTAL_STEPS = 7;
 
 function Onboarding() {
   const { session, profile, loading, refreshProfile, user } = useAuth();
@@ -82,6 +95,8 @@ function Onboarding() {
 
   // form state
   const [fullName, setFullName] = useState("");
+  const [photoUrl, setPhotoUrl] = useState<string>("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [englishLevel, setEnglishLevel] = useState("B2");
   const [targetRole, setTargetRole] = useState("");
   const [targetIndustry, setTargetIndustry] = useState("");
@@ -101,6 +116,8 @@ function Onboarding() {
   const [portfolio, setPortfolio] = useState("");
   const [appStore, setAppStore] = useState("");
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     if (!loading && !session) navigate({ to: "/auth" });
   }, [loading, session, navigate]);
@@ -112,10 +129,34 @@ function Onboarding() {
     setEmail(profile.email ?? user?.email ?? "");
     setTargetRole(profile.target_role ?? "");
     setTargetIndustry(profile.target_industry ?? "");
+    setPhotoUrl(profile.photo_url ?? "");
   }, [profile, user]);
 
   const toggle = (arr: string[], v: string, setter: (a: string[]) => void) => {
     setter(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  };
+
+  const handlePhotoPick = async (file: File) => {
+    if (!session?.user) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5 MB");
+      return;
+    }
+    setUploadingPhoto(true);
+    const ext = file.name.split(".").pop() ?? "jpg";
+    const path = `${session.user.id}/avatar-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from("avatars")
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (upErr) {
+      setUploadingPhoto(false);
+      toast.error(upErr.message);
+      return;
+    }
+    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+    setPhotoUrl(data.publicUrl);
+    setUploadingPhoto(false);
+    toast.success("Photo uploaded");
   };
 
   const emailLooksInformal =
@@ -129,21 +170,31 @@ function Onboarding() {
       case 4: return !!experienceLevel;
       case 5: return languages.length >= 1;
       case 6: return true;
+      case 7: return true;
       default: return false;
     }
   };
 
-  const next = () => {
+  const next = async () => {
     if (!canProceed(step)) {
       toast.error("Please fill the required fields");
       return;
     }
-    if (step < TOTAL_STEPS) setStep(step + 1);
-    else void submit();
+    if (step === 6) {
+      // Save profile before showing completion screen
+      const ok = await submit({ goHome: false });
+      if (ok) setStep(7);
+      return;
+    }
+    if (step === 7) {
+      navigate({ to: "/create.resume" });
+      return;
+    }
+    setStep(step + 1);
   };
 
-  const submit = async () => {
-    if (!session?.user) return;
+  const submit = async ({ goHome = true }: { goHome?: boolean } = {}) => {
+    if (!session?.user) return false;
     setBusy(true);
     const years = EXPERIENCE_LEVELS.find((e) => e.v === experienceLevel)?.years ?? 0;
     const { error } = await supabase
@@ -151,6 +202,7 @@ function Onboarding() {
       .update({
         full_name: fullName,
         email,
+        photo_url: photoUrl || null,
         english_proficiency: englishLevel,
         target_role: targetRole,
         target_industry: targetIndustry || null,
@@ -174,21 +226,30 @@ function Onboarding() {
     setBusy(false);
     if (error) {
       toast.error(error.message);
-      return;
+      return false;
     }
     await refreshProfile();
-    toast.success("You're all set 🎉");
-    navigate({ to: "/home" });
+    if (goHome) {
+      toast.success("You're all set 🎉");
+      navigate({ to: "/home" });
+    }
+    return true;
   };
 
   const progress = Math.round((step / TOTAL_STEPS) * 100);
+  const initials = (fullName || user?.email || "?")
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-off-white pb-32">
+    <div className="min-h-screen bg-off-white pb-36">
       {/* Header */}
       <div className="ag-purple-header rounded-b-[28px] px-5 pb-6 pt-5">
         <div className="mb-4 flex items-center gap-3">
-          {step > 1 ? (
+          {step > 1 && step < 7 ? (
             <button
               onClick={() => setStep(step - 1)}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white"
@@ -220,6 +281,43 @@ function Onboarding() {
             sub="Just your name — we'll handle the rest with AI"
             footnote="2 fields required · ~30 seconds"
           >
+            {/* Profile photo picker */}
+            <div className="flex flex-col items-center gap-2 pb-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-purple-mid/40 bg-purple-pale text-purple-dark"
+                aria-label="Upload profile photo"
+              >
+                {photoUrl ? (
+                  <img src={photoUrl} alt="Profile" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="text-xl font-bold">{initials}</span>
+                )}
+                <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
+                  {uploadingPhoto ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-white" />
+                  ) : (
+                    <Camera className="h-5 w-5 text-white" />
+                  )}
+                </span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handlePhotoPick(f);
+                  e.target.value = "";
+                }}
+              />
+              <p className="text-center text-[11px] italic text-text-secondary">
+                Optional · Skipped for US/UK, included for India/UAE
+              </p>
+            </div>
+
             <FieldBlock
               label="Full name"
               required
@@ -476,10 +574,59 @@ function Onboarding() {
             <LinkField icon={<Smartphone className="h-4 w-4" />} label="Play Store / App Store" value={appStore} onChange={setAppStore} placeholder="Link to your shipped app" />
             <button
               type="button"
-              onClick={() => void submit()}
+              onClick={() => void submit({ goHome: false }).then((ok) => ok && setStep(7))}
               className="mt-2 w-full text-center text-xs font-semibold text-purple-mid underline"
             >
               Skip for now — I'll add links later
+            </button>
+          </Step>
+        )}
+
+        {step === 7 && (
+          <Step
+            header="You're all set 🎉"
+            sub="AI is ready to generate your first document"
+          >
+            <div className="rounded-2xl border border-purple-mid/20 bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-3 pb-4">
+                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-purple-pale text-purple-dark">
+                  {photoUrl ? (
+                    <img src={photoUrl} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="font-bold">{initials}</span>
+                  )}
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-foreground">{fullName}</div>
+                  <div className="text-[11px] text-text-secondary">{targetRole}</div>
+                </div>
+              </div>
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-purple-dark">
+                Ready to generate
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { l: "ATS Resume", i: FileText },
+                  { l: "Cover Letter", i: Mail },
+                  { l: "Skill Gap", i: Target },
+                  { l: "ATS Score", i: Gauge },
+                ].map(({ l, i: Icon }) => (
+                  <div
+                    key={l}
+                    className="flex items-center gap-2 rounded-xl border border-border bg-purple-pale/40 px-3 py-2"
+                  >
+                    <Icon className="h-4 w-4 text-purple-mid" />
+                    <span className="text-xs font-semibold text-foreground">{l}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/home" })}
+              className="w-full text-center text-xs font-semibold text-purple-mid underline"
+            >
+              ← Edit my profile
             </button>
           </Step>
         )}
@@ -488,13 +635,15 @@ function Onboarding() {
       {/* Sticky CTA */}
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-border bg-white/95 p-4 backdrop-blur">
         <Button
-          onClick={next}
+          onClick={() => void next()}
           disabled={busy || !canProceed(step)}
           className="h-12 w-full rounded-pill bg-purple-dark text-base font-semibold hover:bg-purple-mid"
         >
+          {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {step === 1 && "Next — Tell us your target →"}
           {step > 1 && step < 6 && "Next →"}
-          {step === 6 && (busy ? "Building…" : "Build my resume ⚡")}
+          {step === 6 && (busy ? "Saving…" : "Build my resume ⚡")}
+          {step === 7 && "⚡ Generate my first resume"}
         </Button>
       </div>
     </div>
