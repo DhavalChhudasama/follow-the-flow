@@ -125,11 +125,29 @@ function Onboarding() {
   // hydrate from existing profile
   useEffect(() => {
     if (!profile) return;
-    setFullName(profile.full_name ?? "");
-    setEmail(profile.email ?? user?.email ?? "");
-    setTargetRole(profile.target_role ?? "");
-    setTargetIndustry(profile.target_industry ?? "");
-    setPhotoUrl(profile.photo_url ?? "");
+    const p = profile as Record<string, unknown>;
+    const str = (k: string, d = "") => (typeof p[k] === "string" ? (p[k] as string) : d);
+    const arr = (k: string): string[] => (Array.isArray(p[k]) ? (p[k] as string[]) : []);
+    setFullName(str("full_name"));
+    setEmail(str("email") || user?.email || "");
+    setPhotoUrl(str("photo_url"));
+    if (str("english_proficiency")) setEnglishLevel(str("english_proficiency"));
+    setTargetRole(str("target_role"));
+    setTargetIndustry(str("target_industry"));
+    setTargetCountry(str("target_country"));
+    setPhone(str("phone"));
+    setCity(str("city"));
+    const wa = arr("work_arrangement");
+    if (wa.length) setWorkArrangement(wa);
+    if (str("experience_level")) setExperienceLevel(str("experience_level"));
+    setAvailability(str("availability"));
+    setLanguages(arr("languages"));
+    setAiTools(arr("ai_tools"));
+    setSoftSkills(arr("soft_skills"));
+    setLinkedin(str("linkedin_url"));
+    setGithub(str("github_url"));
+    setPortfolio(str("portfolio_url"));
+    setAppStore(str("app_store_url"));
   }, [profile, user]);
 
   const toggle = (arr: string[], v: string, setter: (a: string[]) => void) => {
