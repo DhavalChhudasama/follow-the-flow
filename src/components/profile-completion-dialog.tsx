@@ -6,9 +6,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/hooks/use-auth";
-import { getCompletionScore } from "@/lib/profile-completion";
+import {
+  PROFILE_COMPLETION_DISMISS_KEY,
+  PROFILE_COMPLETION_ONBOARDING_SKIPPED_KEY,
+  getCompletionScore,
+} from "@/lib/profile-completion";
 
-const DISMISS_KEY = "ag:profileCompletion:dismissedAt";
 const SNOOZE_MS = 1000 * 60 * 60 * 24; // 24h
 
 export function ProfileCompletionDialog() {
@@ -22,14 +25,15 @@ export function ProfileCompletionDialog() {
   useEffect(() => {
     if (loading || !profile) return;
     if (score >= 100) return;
-    const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
+    if (localStorage.getItem(PROFILE_COMPLETION_ONBOARDING_SKIPPED_KEY) === "true") return;
+    const dismissedAt = Number(localStorage.getItem(PROFILE_COMPLETION_DISMISS_KEY) ?? 0);
     if (Date.now() - dismissedAt < SNOOZE_MS) return;
     const t = setTimeout(() => setOpen(true), 600);
     return () => clearTimeout(t);
   }, [loading, profile, score]);
 
   const dismiss = () => {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    localStorage.setItem(PROFILE_COMPLETION_DISMISS_KEY, String(Date.now()));
     setOpen(false);
   };
 
