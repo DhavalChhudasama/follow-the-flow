@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { markProfileCompletionSkipped } from "@/lib/profile-completion";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -205,6 +206,7 @@ function Onboarding() {
       return;
     }
     if (step === 7) {
+      markProfileCompletionSkipped();
       navigate({ to: "/create.resume" });
       return;
     }
@@ -641,7 +643,10 @@ function Onboarding() {
             </div>
             <button
               type="button"
-              onClick={() => navigate({ to: "/home" })}
+              onClick={() => {
+                markProfileCompletionSkipped();
+                navigate({ to: "/home" });
+              }}
               className="w-full text-center text-xs font-semibold text-purple-mid underline"
             >
               ← Edit my profile

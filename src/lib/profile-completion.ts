@@ -1,4 +1,12 @@
 // Profile completion score logic — matches the spec weights.
+export const PROFILE_COMPLETION_DISMISS_KEY = "ag:profileCompletion:dismissedAt";
+export const PROFILE_COMPLETION_ONBOARDING_SKIPPED_KEY = "ag:profileCompletion:onboardingSkipped";
+
+export function markProfileCompletionSkipped() {
+  localStorage.setItem(PROFILE_COMPLETION_ONBOARDING_SKIPPED_KEY, "true");
+  localStorage.setItem(PROFILE_COMPLETION_DISMISS_KEY, String(Date.now()));
+}
+
 export type ProfileLike = {
   full_name?: string | null;
   english_proficiency?: string | null;
