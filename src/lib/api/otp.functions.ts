@@ -111,7 +111,7 @@ export const verifyEmailOtp = createServerFn({ method: "POST" })
     // Get latest unconsumed code for this email
     const { data: rows, error: selErr } = await supabaseAdmin
       .from("email_otp_codes")
-      .select("id, code_hash, expires_at, attempts, consumed_at, full_name")
+      .select("id, code_hash, expires_at, attempts, consumed_at, full_name, password_hash")
       .eq("email", email)
       .is("consumed_at", null)
       .order("created_at", { ascending: false })
@@ -138,7 +138,7 @@ export const verifyEmailOtp = createServerFn({ method: "POST" })
     // Mark consumed
     await supabaseAdmin
       .from("email_otp_codes")
-      .update({ consumed_at: new Date().toISOString() })
+      .update({ consumed_at: new Date().toISOString(), password_hash: null })
       .eq("id", row.id);
 
     // Ensure user exists; create if not
@@ -147,14 +147,18 @@ export const verifyEmailOtp = createServerFn({ method: "POST" })
     if (!userId) {
       const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
         email,
+        password: row.password_hash ?? undefined,
         email_confirm: true,
         user_metadata: row.full_name ? { full_name: row.full_name } : undefined,
       });
       if (createErr) throw new Error(createErr.message);
       userId = created.user?.id;
     } else {
-      // Mark email confirmed in case it wasn't
-      await supabaseAdmin.auth.admin.updateUserById(userId, { email_confirm: true });
+      // Mark email confirmed and update password if provided
+      await supabaseAdmin.auth.admin.updateUserById(userId, {
+        email_confirm: true,
+        ...(row.password_hash ? { password: row.password_hash } : {}),
+      });
     }
 
     // Generate a magic link, return the hashed_token so the client can establish a session
