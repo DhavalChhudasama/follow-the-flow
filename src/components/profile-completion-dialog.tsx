@@ -36,61 +36,27 @@ export function ProfileCompletionDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : dismiss())}>
-      <DialogContent className="max-w-sm rounded-3xl">
-        <DialogHeader>
-          <DialogTitle className="font-serif text-xl text-purple-dark">
+      <DialogContent className="max-w-[320px] gap-3 rounded-3xl p-5">
+        <DialogHeader className="pr-6 text-left">
+          <DialogTitle className="font-serif text-base text-purple-dark">
             Finish your profile ✨
           </DialogTitle>
-          <DialogDescription>
-            A complete profile unlocks sharper resumes, better ATS scores, and tailored AI suggestions.
+          <DialogDescription className="text-xs">
+            You're {score}% done — complete it for sharper resumes.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="my-2">
-          <div className="mb-1 flex items-center justify-between">
-            <span className="text-xs font-bold text-purple-dark">Profile completeness</span>
-            <span className="text-sm font-bold text-purple-mid">{score}%</span>
-          </div>
-          <Progress value={score} className="h-2" />
-        </div>
+        <Progress value={score} className="h-1.5" />
 
-        <ul className="max-h-48 space-y-1.5 overflow-y-auto">
-          {items.map((it) => (
-            <li
-              key={it.key}
-              className="flex items-center gap-2.5 rounded-lg bg-purple-pale/40 px-3 py-2"
-            >
-              {it.done ? (
-                <Check className="h-4 w-4 text-teal-brand" />
-              ) : (
-                <Circle className="h-4 w-4 text-text-muted" />
-              )}
-              <span className={`flex-1 text-xs ${it.done ? "text-text-secondary line-through" : "font-semibold text-foreground"}`}>
-                {it.label}
-              </span>
-              <span className="text-[10px] font-bold text-text-muted">+{it.weight}%</span>
-            </li>
-          ))}
-        </ul>
-
-        <DialogFooter className="mt-2 flex-col gap-2 sm:flex-col">
-          <Button
-            onClick={() => {
-              setOpen(false);
-              navigate({ to: "/onboarding" });
-            }}
-            className="h-11 w-full rounded-pill bg-purple-dark text-sm font-semibold hover:bg-purple-mid"
-          >
-            Complete my profile →
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={dismiss}
-            className="h-9 w-full text-xs font-semibold text-text-secondary"
-          >
-            Remind me later
-          </Button>
-        </DialogFooter>
+        <Button
+          onClick={() => {
+            setOpen(false);
+            navigate({ to: "/onboarding" });
+          }}
+          className="h-10 w-full rounded-pill bg-purple-dark text-xs font-semibold hover:bg-purple-mid"
+        >
+          Complete my profile →
+        </Button>
       </DialogContent>
     </Dialog>
   );
