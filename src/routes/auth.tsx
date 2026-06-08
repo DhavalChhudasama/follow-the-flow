@@ -179,6 +179,34 @@ function AuthPage() {
                     required
                   />
                 </div>
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Password
+                  </Label>
+                  <Input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    minLength={6}
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Confirm password
+                  </Label>
+                  <Input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter password"
+                    minLength={6}
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
                 <Button
                   type="submit"
                   disabled={busy}
