@@ -53,9 +53,17 @@ function AuthPage() {
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
     setBusy(true);
     try {
-      await sendEmailOtp({ data: { email, fullName: name || undefined } });
+      await sendEmailOtp({ data: { email, fullName: name, password } });
       toast.success("We sent a 6-digit code to your email.");
       setStep("otp");
     } catch (err) {
