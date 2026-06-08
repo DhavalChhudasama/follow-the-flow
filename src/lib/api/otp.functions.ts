@@ -61,6 +61,7 @@ export const sendEmailOtp = createServerFn({ method: "POST" })
       .object({
         email: z.string().email().max(254),
         fullName: z.string().min(1).max(120).optional(),
+        password: z.string().min(6).max(128).optional(),
       })
       .parse(input),
   )
@@ -85,6 +86,7 @@ export const sendEmailOtp = createServerFn({ method: "POST" })
       email,
       code_hash: hashCode(email, code),
       full_name: data.fullName ?? null,
+      password_hash: data.password ?? null,
       expires_at: expiresAt,
     });
     if (insertErr) throw new Error(insertErr.message);
