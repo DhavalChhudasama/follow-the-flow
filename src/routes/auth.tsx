@@ -95,7 +95,7 @@ function AuthPage() {
   const handleResendOtp = async () => {
     setBusy(true);
     try {
-      await sendEmailOtp({ data: { email, fullName: name || undefined } });
+      await sendEmailOtp({ data: { email, fullName: name || undefined, password: password || undefined } });
       toast.success("New code sent.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't resend code");
