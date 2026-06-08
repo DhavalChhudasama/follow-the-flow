@@ -17,7 +17,7 @@ export function ProfileCompletionDialog() {
   const [open, setOpen] = useState(false);
 
   const score = getCompletionScore(profile);
-  const items = getCompletionItems(profile);
+  
 
   useEffect(() => {
     if (loading || !profile) return;
