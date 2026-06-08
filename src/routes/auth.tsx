@@ -28,6 +28,7 @@ function AuthPage() {
   const [step, setStep] = useState<Step>("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -52,9 +53,17 @@ function AuthPage() {
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
     setBusy(true);
     try {
-      await sendEmailOtp({ data: { email, fullName: name || undefined } });
+      await sendEmailOtp({ data: { email, fullName: name, password } });
       toast.success("We sent a 6-digit code to your email.");
       setStep("otp");
     } catch (err) {
@@ -86,7 +95,7 @@ function AuthPage() {
   const handleResendOtp = async () => {
     setBusy(true);
     try {
-      await sendEmailOtp({ data: { email, fullName: name || undefined } });
+      await sendEmailOtp({ data: { email, fullName: name || undefined, password: password || undefined } });
       toast.success("New code sent.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't resend code");
@@ -166,6 +175,34 @@ function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Password
+                  </Label>
+                  <Input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    minLength={6}
+                    className="mt-1 rounded-md bg-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-purple-light">
+                    Confirm password
+                  </Label>
+                  <Input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter password"
+                    minLength={6}
                     className="mt-1 rounded-md bg-white"
                     required
                   />

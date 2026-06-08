@@ -24,6 +24,7 @@ export type Database = {
           expires_at: string
           full_name: string | null
           id: string
+          password_hash: string | null
         }
         Insert: {
           attempts?: number
@@ -34,6 +35,7 @@ export type Database = {
           expires_at: string
           full_name?: string | null
           id?: string
+          password_hash?: string | null
         }
         Update: {
           attempts?: number
@@ -44,6 +46,7 @@ export type Database = {
           expires_at?: string
           full_name?: string | null
           id?: string
+          password_hash?: string | null
         }
         Relationships: []
       }

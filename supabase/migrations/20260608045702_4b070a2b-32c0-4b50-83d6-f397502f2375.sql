@@ -1,0 +1,1 @@
+ALTER TABLE public.email_otp_codes ADD COLUMN IF NOT EXISTS password_hash text;
