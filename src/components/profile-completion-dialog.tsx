@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Check, Circle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { getCompletionItems, getCompletionScore } from "@/lib/profile-completion";
+import { getCompletionScore } from "@/lib/profile-completion";
 
 const DISMISS_KEY = "ag:profileCompletion:dismissedAt";
 const SNOOZE_MS = 1000 * 60 * 60 * 24; // 24h
