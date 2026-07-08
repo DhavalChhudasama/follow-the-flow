@@ -44,10 +44,19 @@ function Home() {
           <Menu className="h-5 w-5 text-white/80" />
           <Link
             to="/profile"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-bright to-teal-brand text-sm font-bold text-white"
+            className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-bright to-teal-brand text-sm font-bold text-white"
           >
-            {initials}
+            {profile?.photo_url ? (
+              <img
+                src={profile.photo_url}
+                alt="Profile"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span>{initials}</span>
+            )}
           </Link>
+
         </div>
         <h1 className="font-serif text-2xl leading-tight text-white">
           Hey {firstName},
