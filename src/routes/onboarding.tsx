@@ -97,6 +97,8 @@ function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [skipDialogOpen, setSkipDialogOpen] = useState(false);
+
 
   // form state
   const [fullName, setFullName] = useState("");
