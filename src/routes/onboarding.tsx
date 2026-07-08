@@ -688,6 +688,16 @@ function Onboarding() {
           {step === 6 && (busy ? "Saving…" : "Build my resume ⚡")}
           {step === 7 && "⚡ Generate my first resume"}
         </Button>
+        {step < 7 && (
+          <button
+            type="button"
+            onClick={() => void skip()}
+            disabled={busy}
+            className="mt-3 w-full text-center text-xs font-semibold text-purple-mid underline disabled:opacity-50"
+          >
+            Skip for now — finish later
+          </button>
+        )}
       </div>
     </div>
   );
