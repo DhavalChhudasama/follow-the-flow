@@ -2,7 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+
 import { useAuth } from "@/hooks/use-auth";
 import { markProfileCompletionSkipped } from "@/lib/profile-completion";
 import { toast } from "sonner";
@@ -93,6 +97,8 @@ function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [skipDialogOpen, setSkipDialogOpen] = useState(false);
+
 
   // form state
   const [fullName, setFullName] = useState("");
@@ -229,6 +235,7 @@ function Onboarding() {
 
   const skip = async () => {
     if (!session?.user) return;
+    setSkipDialogOpen(false);
     setBusy(true);
     const ok = await saveProfile();
     setBusy(false);
@@ -238,6 +245,7 @@ function Onboarding() {
     toast.info("You can finish your profile anytime from settings");
     navigate({ to: "/home" });
   };
+
 
   const saveProfile = async () => {
     if (!session?.user) return false;
@@ -691,7 +699,7 @@ function Onboarding() {
         {step < 7 && (
           <button
             type="button"
-            onClick={() => void skip()}
+            onClick={() => setSkipDialogOpen(true)}
             disabled={busy}
             className="mt-3 w-full text-center text-xs font-semibold text-purple-mid underline disabled:opacity-50"
           >
@@ -699,7 +707,40 @@ function Onboarding() {
           </button>
         )}
       </div>
+
+      {/* Skip confirmation dialog */}
+      <Dialog open={skipDialogOpen} onOpenChange={setSkipDialogOpen}>
+        <DialogContent className="max-w-[320px] gap-4 rounded-3xl p-6">
+          <DialogHeader className="text-left">
+            <DialogTitle className="font-serif text-lg text-purple-dark">
+              Finish later?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-text-secondary">
+              You can complete your profile anytime from settings. We'll save what you've filled so far.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <Button
+              onClick={() => void skip()}
+              disabled={busy}
+              className="h-11 w-full rounded-pill bg-purple-dark text-sm font-semibold hover:bg-purple-mid"
+            >
+              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Yes, finish later
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setSkipDialogOpen(false)}
+              disabled={busy}
+              className="h-11 w-full rounded-pill text-sm font-semibold"
+            >
+              Continue onboarding
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
+
   );
 }
 
