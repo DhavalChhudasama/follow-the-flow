@@ -216,6 +216,31 @@ function Onboarding() {
   const submit = async ({ goHome = true }: { goHome?: boolean } = {}) => {
     if (!session?.user) return false;
     setBusy(true);
+    const ok = await saveProfile();
+    setBusy(false);
+    if (!ok) return false;
+    await refreshProfile();
+    if (goHome) {
+      toast.success("You're all set 🎉");
+      navigate({ to: "/home" });
+    }
+    return true;
+  };
+
+  const skip = async () => {
+    if (!session?.user) return;
+    setBusy(true);
+    const ok = await saveProfile();
+    setBusy(false);
+    if (!ok) return;
+    markProfileCompletionSkipped();
+    await refreshProfile();
+    toast.info("You can finish your profile anytime from settings");
+    navigate({ to: "/home" });
+  };
+
+  const saveProfile = async () => {
+    if (!session?.user) return false;
     const years = EXPERIENCE_LEVELS.find((e) => e.v === experienceLevel)?.years ?? 0;
     const { error } = await supabase
       .from("profiles")
@@ -243,18 +268,13 @@ function Onboarding() {
         onboarded: true,
       })
       .eq("id", session.user.id);
-    setBusy(false);
     if (error) {
       toast.error(error.message);
       return false;
     }
-    await refreshProfile();
-    if (goHome) {
-      toast.success("You're all set 🎉");
-      navigate({ to: "/home" });
-    }
     return true;
   };
+
 
   const progress = Math.round((step / TOTAL_STEPS) * 100);
   const initials = (fullName || user?.email || "?")
