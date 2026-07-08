@@ -235,6 +235,7 @@ function Onboarding() {
 
   const skip = async () => {
     if (!session?.user) return;
+    setSkipDialogOpen(false);
     setBusy(true);
     const ok = await saveProfile();
     setBusy(false);
@@ -244,6 +245,7 @@ function Onboarding() {
     toast.info("You can finish your profile anytime from settings");
     navigate({ to: "/home" });
   };
+
 
   const saveProfile = async () => {
     if (!session?.user) return false;
