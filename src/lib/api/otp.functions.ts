@@ -35,10 +35,16 @@ async function sendViaResend(to: string, code: string) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
 
-  // Set RESEND_FROM to an address on a domain verified at resend.com/domains,
-  // e.g. "Antigravity <otp@yourdomain.com>". The default test sender can only
-  // deliver to the Resend account owner's own email address.
-  const from = process.env.RESEND_FROM || "Antigravity <onboarding@resend.dev>";
+  // RESEND_FROM may be a full address ("Antigravity <otp@domain.com>"),
+  // a bare address ("otp@domain.com"), or just a verified domain ("domain.com").
+  const raw = (process.env.RESEND_FROM || "").trim();
+  let from = "Antigravity <onboarding@resend.dev>";
+  if (raw) {
+    if (raw.includes("<") && raw.includes(">")) from = raw;
+    else if (raw.includes("@")) from = `Antigravity <${raw}>`;
+    else from = `Antigravity <otp@${raw.replace(/^https?:\/\//, "").replace(/\/$/, "")}>`;
+  }
+
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
