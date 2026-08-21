@@ -35,6 +35,11 @@ async function sendViaResend(to: string, code: string) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
 
+  // Set RESEND_FROM to an address on a domain verified at resend.com/domains,
+  // e.g. "Antigravity <otp@yourdomain.com>". The default test sender can only
+  // deliver to the Resend account owner's own email address.
+  const from = process.env.RESEND_FROM || "Antigravity <onboarding@resend.dev>";
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -42,7 +47,7 @@ async function sendViaResend(to: string, code: string) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "Antigravity <onboarding@resend.dev>",
+      from,
       to: [to],
       subject: `Your Antigravity verification code: ${code}`,
       html: renderEmailHtml(code),
@@ -51,7 +56,13 @@ async function sendViaResend(to: string, code: string) {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Resend error ${res.status}: ${text}`);
+    console.error(`Resend send failed [${res.status}]: ${text}`);
+    if (res.status === 403 && text.includes("testing emails")) {
+      throw new Error(
+        "Email sending is still in test mode: codes can only be delivered to the Resend account owner's address. Verify a domain at resend.com/domains and set RESEND_FROM to an address on that domain.",
+      );
+    }
+    throw new Error(`Could not send the verification email (${res.status}).`);
   }
 }
 
