@@ -213,7 +213,7 @@ function Onboarding() {
     }
     if (step === 7) {
       markProfileCompletionSkipped();
-      navigate({ to: "/create.resume" });
+      navigate({ to: "/create/resume" });
       return;
     }
     setStep(step + 1);
