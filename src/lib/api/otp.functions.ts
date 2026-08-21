@@ -35,10 +35,16 @@ async function sendViaResend(to: string, code: string) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
 
-  // Set RESEND_FROM to an address on a domain verified at resend.com/domains,
-  // e.g. "Antigravity <otp@yourdomain.com>". The default test sender can only
-  // deliver to the Resend account owner's own email address.
-  const from = process.env.RESEND_FROM || "Antigravity <onboarding@resend.dev>";
+  // RESEND_FROM may be a full address ("Antigravity <otp@domain.com>"),
+  // a bare address ("otp@domain.com"), or just a verified domain ("domain.com").
+  const raw = (process.env.RESEND_FROM || "").trim();
+  let from = "Antigravity <onboarding@resend.dev>";
+  if (raw) {
+    if (raw.includes("<") && raw.includes(">")) from = raw;
+    else if (raw.includes("@")) from = `Antigravity <${raw}>`;
+    else from = `Antigravity <otp@${raw.replace(/^https?:\/\//, "").replace(/\/$/, "")}>`;
+  }
+
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -56,15 +62,30 @@ async function sendViaResend(to: string, code: string) {
 
   if (!res.ok) {
     const text = await res.text();
-    console.error(`Resend send failed [${res.status}]: ${text}`);
+    console.error(`Resend send failed [${res.status}] from="${from}": ${text}`);
+
+    let providerMessage = text;
+    try {
+      const parsed = JSON.parse(text) as { message?: string };
+      if (parsed?.message) providerMessage = parsed.message;
+    } catch {
+      // keep raw text
+    }
+
     if (res.status === 403 && text.includes("testing emails")) {
       throw new Error(
         "Email sending is still in test mode: codes can only be delivered to the Resend account owner's address. Verify a domain at resend.com/domains and set RESEND_FROM to an address on that domain.",
       );
     }
-    throw new Error(`Could not send the verification email (${res.status}).`);
+    if (res.status === 422) {
+      throw new Error(
+        `Resend rejected the sender address "${from}": ${providerMessage} Set RESEND_FROM to a plain address on your verified domain, e.g. Antigravity <otp@yourdomain.com>.`,
+      );
+    }
+    throw new Error(`Could not send the verification email (${res.status}): ${providerMessage}`);
   }
 }
+
 
 export const sendEmailOtp = createServerFn({ method: "POST" })
   .inputValidator((input) =>
