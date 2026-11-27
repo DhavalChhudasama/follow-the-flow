@@ -9,48 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as CreateRouteImport } from './routes/create'
-import { Route as HomeRouteImport } from './routes/home'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as VaultRouteImport } from './routes/vault'
-import { Route as CreateCoverLetterRouteImport } from './routes/create.cover-letter'
-import { Route as CreateCvRouteImport } from './routes/create.cv'
-import { Route as CreateResumeRouteImport } from './routes/create.resume'
-import { Route as ToolsJobMatchRouteImport } from './routes/tools.job-match'
+import { Route as TemplatesRouteImport } from './routes/templates'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as CreateRouteImport } from './routes/create'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ToolsSkillGapRouteImport } from './routes/tools.skill-gap'
+import { Route as ToolsJobMatchRouteImport } from './routes/tools.job-match'
+import { Route as CreateResumeRouteImport } from './routes/create.resume'
+import { Route as CreateCvRouteImport } from './routes/create.cv'
+import { Route as CreateCoverLetterRouteImport } from './routes/create.cover-letter'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CreateRoute = CreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomeRoute = HomeRouteImport.update({
-  id: '/home',
-  path: '/home',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
+const VaultRoute = VaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TemplatesRoute = TemplatesRouteImport.update({
@@ -58,14 +33,49 @@ const TemplatesRoute = TemplatesRouteImport.update({
   path: '/templates',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VaultRoute = VaultRouteImport.update({
-  id: '/vault',
-  path: '/vault',
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CreateCoverLetterRoute = CreateCoverLetterRouteImport.update({
-  id: '/cover-letter',
-  path: '/cover-letter',
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateRoute = CreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsSkillGapRoute = ToolsSkillGapRouteImport.update({
+  id: '/tools/skill-gap',
+  path: '/tools/skill-gap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsJobMatchRoute = ToolsJobMatchRouteImport.update({
+  id: '/tools/job-match',
+  path: '/tools/job-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreateResumeRoute = CreateResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => CreateRoute,
 } as any)
 const CreateCvRoute = CreateCvRouteImport.update({
@@ -73,20 +83,10 @@ const CreateCvRoute = CreateCvRouteImport.update({
   path: '/cv',
   getParentRoute: () => CreateRoute,
 } as any)
-const CreateResumeRoute = CreateResumeRouteImport.update({
-  id: '/resume',
-  path: '/resume',
+const CreateCoverLetterRoute = CreateCoverLetterRouteImport.update({
+  id: '/cover-letter',
+  path: '/cover-letter',
   getParentRoute: () => CreateRoute,
-} as any)
-const ToolsJobMatchRoute = ToolsJobMatchRouteImport.update({
-  id: '/tools/job-match',
-  path: '/tools/job-match',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToolsSkillGapRoute = ToolsSkillGapRouteImport.update({
-  id: '/tools/skill-gap',
-  path: '/tools/skill-gap',
-  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -198,46 +198,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/create': {
-      id: '/create'
-      path: '/create'
-      fullPath: '/create'
-      preLoaderRoute: typeof CreateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/home': {
-      id: '/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof HomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
+    '/vault': {
+      id: '/vault'
+      path: '/vault'
+      fullPath: '/vault'
+      preLoaderRoute: typeof VaultRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/templates': {
@@ -247,18 +212,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vault': {
-      id: '/vault'
-      path: '/vault'
-      fullPath: '/vault'
-      preLoaderRoute: typeof VaultRouteImport
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/create/cover-letter': {
-      id: '/create/cover-letter'
-      path: '/cover-letter'
-      fullPath: '/create/cover-letter'
-      preLoaderRoute: typeof CreateCoverLetterRouteImport
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create': {
+      id: '/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/skill-gap': {
+      id: '/tools/skill-gap'
+      path: '/tools/skill-gap'
+      fullPath: '/tools/skill-gap'
+      preLoaderRoute: typeof ToolsSkillGapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/job-match': {
+      id: '/tools/job-match'
+      path: '/tools/job-match'
+      fullPath: '/tools/job-match'
+      preLoaderRoute: typeof ToolsJobMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/create/resume': {
+      id: '/create/resume'
+      path: '/resume'
+      fullPath: '/create/resume'
+      preLoaderRoute: typeof CreateResumeRouteImport
       parentRoute: typeof CreateRoute
     }
     '/create/cv': {
@@ -268,26 +282,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreateCvRouteImport
       parentRoute: typeof CreateRoute
     }
-    '/create/resume': {
-      id: '/create/resume'
-      path: '/resume'
-      fullPath: '/create/resume'
-      preLoaderRoute: typeof CreateResumeRouteImport
+    '/create/cover-letter': {
+      id: '/create/cover-letter'
+      path: '/cover-letter'
+      fullPath: '/create/cover-letter'
+      preLoaderRoute: typeof CreateCoverLetterRouteImport
       parentRoute: typeof CreateRoute
-    }
-    '/tools/job-match': {
-      id: '/tools/job-match'
-      path: '/tools/job-match'
-      fullPath: '/tools/job-match'
-      preLoaderRoute: typeof ToolsJobMatchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tools/skill-gap': {
-      id: '/tools/skill-gap'
-      path: '/tools/skill-gap'
-      fullPath: '/tools/skill-gap'
-      preLoaderRoute: typeof ToolsSkillGapRouteImport
-      parentRoute: typeof rootRouteImport
     }
   }
 }
