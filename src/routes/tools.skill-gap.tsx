@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { ArrowLeft } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/tools/skill-gap")({
+  head: () => pageHead("Skill Gap Analysis | Antigravity", "Identify the skills to strengthen for your target role and career direction."),
   component: SkillGap,
 });
 

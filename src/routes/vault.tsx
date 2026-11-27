@@ -4,7 +4,10 @@ import { Header } from "./create";
 import { FolderOpen, FileText, Mail, GraduationCap } from "lucide-react";
 import { useState } from "react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/vault")({
+  head: () => pageHead("Document Vault | Antigravity", "Find and manage your saved resumes, CVs, cover letters, and career documents."),
   component: Vault,
 });
 

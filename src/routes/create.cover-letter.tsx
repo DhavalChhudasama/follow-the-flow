@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { ArrowLeft } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/create/cover-letter")({
+  head: () => pageHead("AI Cover Letter Builder | Antigravity", "Draft tailored cover letters with clear messaging for the roles you want."),
   component: CoverLetter,
 });
 

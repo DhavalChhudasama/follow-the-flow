@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { ArrowLeft, Sparkles } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/create/resume")({
+  head: () => pageHead("Resume Builder | Antigravity", "Build a structured, ATS-ready resume with your experience, education, and skills."),
   component: ResumeBuilder,
 });
 

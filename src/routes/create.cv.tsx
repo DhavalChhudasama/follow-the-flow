@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { ArrowLeft } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/create/cv")({
+  head: () => pageHead("Academic CV Builder | Antigravity", "Organize research, publications, teaching, grants, and academic experience into a complete CV."),
   component: CV,
 });
 

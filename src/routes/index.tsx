@@ -2,7 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/")({
+  head: () => pageHead("Antigravity Career Workspace", "AI-assisted resumes, CVs, cover letters, and job search tools in one career workspace."),
   component: Index,
 });
 

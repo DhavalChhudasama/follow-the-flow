@@ -13,7 +13,10 @@ import {
   Menu,
 } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/home")({
+  head: () => pageHead("Career Workspace | Antigravity", "Your workspace for resume building, cover letters, job matching, and career planning."),
   component: Home,
 });
 

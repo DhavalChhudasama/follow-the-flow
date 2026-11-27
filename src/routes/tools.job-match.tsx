@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { ArrowLeft } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/tools/job-match")({
+  head: () => pageHead("Job Match Score | Antigravity", "Compare your skills and resume against a job description to see where you stand."),
   component: JobMatch,
 });
 

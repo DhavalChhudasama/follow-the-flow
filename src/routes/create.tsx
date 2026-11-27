@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { FileText, Mail, GraduationCap, Target, BarChart3, ChevronRight } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/create")({
+  head: () => pageHead("Create Career Documents | Antigravity", "Choose a resume, academic CV, cover letter, or career analysis tool to get started."),
   component: Create,
 });
 

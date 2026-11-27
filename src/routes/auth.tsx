@@ -14,7 +14,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { sendEmailOtp, verifyEmailOtp } from "@/lib/api/otp.functions";
 import { toast } from "sonner";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/auth")({
+  head: () => pageHead("Sign In or Create an Account | Antigravity", "Create an Antigravity account or sign in to manage your career profile and documents."),
   component: AuthPage,
 });
 

@@ -3,7 +3,10 @@ import { AppShell } from "@/components/app-shell";
 import { Header } from "./create";
 import { useState } from "react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/templates")({
+  head: () => pageHead("Resume Templates | Antigravity", "Browse role-specific resume examples for technology, finance, creative, leadership, research, and media careers."),
   component: Templates,
 });
 

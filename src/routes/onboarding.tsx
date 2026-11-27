@@ -25,7 +25,10 @@ import {
   Gauge,
 } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/onboarding")({
+  head: () => pageHead("Set Up Your Career Profile | Antigravity", "Add your experience, goals, and skills to personalize your career documents."),
   component: Onboarding,
 });
 

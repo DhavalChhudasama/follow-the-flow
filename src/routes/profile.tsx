@@ -4,7 +4,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Crown, LogOut, Settings, Bell, Shield, Star } from "lucide-react";
 
+import { pageHead } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/profile")({
+  head: () => pageHead("Career Profile | Antigravity", "Review your professional profile, experience, skills, and career preferences."),
   component: Profile,
 });
 
