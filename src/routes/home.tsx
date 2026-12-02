@@ -3,12 +3,12 @@ import { useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { AppShell } from "@/components/app-shell";
 import { ProfileCompletionDialog } from "@/components/profile-completion-dialog";
+import { ResumeTemplatePreview, resumeTemplates, type ResumeTemplate } from "@/components/resume-template-preview";
 import {
   FileText,
   Mail,
   Target,
   BarChart3,
-  Sparkles,
   ChevronRight,
   Menu,
 } from "lucide-react";
@@ -139,8 +139,8 @@ function Home() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {["Modern", "Classic", "Bold", "Minimal"].map((name, i) => (
-            <ResumeThumb key={name} name={name} role={["PM", "Designer", "Engineer", "Analyst"][i]} />
+          {resumeTemplates.slice(0, 4).map((template) => (
+            <ResumeThumb key={template.id} template={template} />
           ))}
         </div>
       </div>
@@ -197,29 +197,15 @@ function ActionCard({
   );
 }
 
-function ResumeThumb({ name, role }: { name: string; role: string }) {
+function ResumeThumb({ template }: { template: ResumeTemplate }) {
   return (
-    <div className="rounded-2xl border border-border bg-white p-3 shadow-soft">
-      <div className="mb-2 flex items-center gap-2">
-        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-purple-pale text-[8px] font-bold text-purple-mid">
-          {name[0]}
-        </div>
-        <div>
-          <div className="text-[10px] font-bold leading-tight">{name}</div>
-          <div className="text-[8px] text-text-muted">{role}</div>
-        </div>
+    <div className="overflow-hidden rounded-md border border-border bg-card shadow-soft">
+      <div className="p-2">
+        <ResumeTemplatePreview template={template} />
       </div>
-      <div className="space-y-1">
-        {[80, 60, 90, 50, 75].map((w, i) => (
-          <div
-            key={i}
-            className="h-[3px] rounded bg-purple-pale"
-            style={{ width: `${w}%` }}
-          />
-        ))}
-      </div>
-      <div className="mt-2 flex items-center gap-1 text-[8px] font-semibold text-purple-mid">
-        <Sparkles className="h-2.5 w-2.5" /> ATS-ready
+      <div className="border-t border-border px-3 py-2">
+        <div className="text-[10px] font-bold leading-tight">{template.name}</div>
+        <div className="mt-0.5 text-[8px] text-muted-foreground">{template.role}</div>
       </div>
     </div>
   );
