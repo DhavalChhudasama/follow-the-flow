@@ -1,4 +1,4 @@
-type ResumeTemplateDesign =
+export type ResumeTemplateDesign =
   | "modern"
   | "classic"
   | "bold"
@@ -206,7 +206,7 @@ export const resumeTemplates = [
   },
 ] as const satisfies readonly ResumeTemplate[];
 
-const designTokens: Record<ResumeTemplateDesign, { bar: string; ink: string; soft: string; rule: string }> = {
+export const designTokens: Record<ResumeTemplateDesign, { bar: string; ink: string; soft: string; rule: string }> = {
   modern: { bar: "bg-blue-bright", ink: "text-blue-bright", soft: "bg-blue-pale", rule: "border-blue-bright" },
   classic: { bar: "bg-purple-dark", ink: "text-purple-dark", soft: "bg-purple-pale", rule: "border-purple-dark" },
   bold: { bar: "bg-coral", ink: "text-coral", soft: "bg-yellow-light", rule: "border-coral" },
