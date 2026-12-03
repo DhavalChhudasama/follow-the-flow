@@ -26,6 +26,7 @@ export type Database = {
           id: string
           password_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -77,6 +78,7 @@ export type Database = {
           updated_at: string
           work_arrangement: string[] | null
         }
+        ComputedFields: never
         Insert: {
           ai_tools?: string[] | null
           app_store_url?: string | null
