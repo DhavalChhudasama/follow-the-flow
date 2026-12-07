@@ -149,3 +149,33 @@
 .shadow-soft { box-shadow: var(--shadow-sm); }
 .shadow-medium { box-shadow: var(--shadow-md); }
 .shadow-large { box-shadow: var(--shadow-lg); }
+
+.resume-paper {
+  aspect-ratio: 0.72;
+  min-height: 480px;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .resume-print-area,
+  .resume-print-area * {
+    visibility: visible !important;
+  }
+
+  .resume-print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  .resume-paper {
+    aspect-ratio: auto;
+    min-height: 100vh;
+    max-width: none;
+    border: 0;
+    box-shadow: none;
+  }
+}

@@ -1,2 +1,3 @@
 - Keep resume sample data beside the shared preview so the home highlights and template gallery stay consistent.
 - Use `pageHead` for route-specific titles and social metadata so each page shares accurate, unique details.
+- Keep AI generation behind authenticated TanStack server functions; read a user's profile server-side and keep provider credentials out of browser code.
