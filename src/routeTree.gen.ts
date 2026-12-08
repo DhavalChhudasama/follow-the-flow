@@ -17,6 +17,7 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as VaultRouteImport } from './routes/vault'
+import { Route as CreateIndexRouteImport } from './routes/create.index'
 import { Route as CreateCoverLetterRouteImport } from './routes/create.cover-letter'
 import { Route as CreateCvRouteImport } from './routes/create.cv'
 import { Route as CreateResumeRouteImport } from './routes/create.resume'
@@ -63,6 +64,11 @@ const VaultRoute = VaultRouteImport.update({
   path: '/vault',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateIndexRoute = CreateIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CreateRoute,
+} as any)
 const CreateCoverLetterRoute = CreateCoverLetterRouteImport.update({
   id: '/cover-letter',
   path: '/cover-letter',
@@ -103,11 +109,11 @@ export interface FileRoutesByFullPath {
   '/create/resume': typeof CreateResumeRoute
   '/tools/job-match': typeof ToolsJobMatchRoute
   '/tools/skill-gap': typeof ToolsSkillGapRoute
+  '/create/': typeof CreateIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/create': typeof CreateRouteWithChildren
   '/home': typeof HomeRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
@@ -118,6 +124,7 @@ export interface FileRoutesByTo {
   '/create/resume': typeof CreateResumeRoute
   '/tools/job-match': typeof ToolsJobMatchRoute
   '/tools/skill-gap': typeof ToolsSkillGapRoute
+  '/create': typeof CreateIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +141,7 @@ export interface FileRoutesById {
   '/create/resume': typeof CreateResumeRoute
   '/tools/job-match': typeof ToolsJobMatchRoute
   '/tools/skill-gap': typeof ToolsSkillGapRoute
+  '/create/': typeof CreateIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,11 +159,11 @@ export interface FileRouteTypes {
     | '/create/resume'
     | '/tools/job-match'
     | '/tools/skill-gap'
+    | '/create/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/create'
     | '/home'
     | '/onboarding'
     | '/profile'
@@ -166,6 +174,7 @@ export interface FileRouteTypes {
     | '/create/resume'
     | '/tools/job-match'
     | '/tools/skill-gap'
+    | '/create'
   id:
     | '__root__'
     | '/'
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/create/resume'
     | '/tools/job-match'
     | '/tools/skill-gap'
+    | '/create/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -254,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VaultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create/': {
+      id: '/create/'
+      path: '/'
+      fullPath: '/create/'
+      preLoaderRoute: typeof CreateIndexRouteImport
+      parentRoute: typeof CreateRoute
+    }
     '/create/cover-letter': {
       id: '/create/cover-letter'
       path: '/cover-letter'
@@ -296,12 +313,14 @@ interface CreateRouteChildren {
   CreateCoverLetterRoute: typeof CreateCoverLetterRoute
   CreateCvRoute: typeof CreateCvRoute
   CreateResumeRoute: typeof CreateResumeRoute
+  CreateIndexRoute: typeof CreateIndexRoute
 }
 
 const CreateRouteChildren: CreateRouteChildren = {
   CreateCoverLetterRoute: CreateCoverLetterRoute,
   CreateCvRoute: CreateCvRoute,
   CreateResumeRoute: CreateResumeRoute,
+  CreateIndexRoute: CreateIndexRoute,
 }
 
 const CreateRouteWithChildren =
